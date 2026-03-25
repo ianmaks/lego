@@ -8,7 +8,7 @@ from lego.apps.email.serializers import PublicEmailListSerializer
 from lego.apps.files.fields import ImageField
 from lego.apps.ical.models import ICalToken
 from lego.apps.users import constants
-from lego.apps.users.models import AbakusGroup, Penalty, PhotoConsent, User
+from lego.apps.users.models import AbakusGroup, Penalty, PhotoConsent, User, Exchange
 from lego.apps.users.serializers.abakus_groups import PublicAbakusGroupSerializer
 from lego.apps.users.serializers.memberships import (
     MembershipSerializer,
@@ -16,6 +16,7 @@ from lego.apps.users.serializers.memberships import (
 )
 from lego.apps.users.serializers.penalties import PenaltySerializer
 from lego.apps.users.serializers.photo_consents import PhotoConsentSerializer
+from lego.apps.users.serializers.exchanges import ExchangeSerializer
 from lego.utils.fields import PrimaryKeyRelatedFieldNoPKOpt
 
 
@@ -58,6 +59,7 @@ class PublicUserWithGroupsSerializer(PublicUserWithAbakusGroupsSerializer):
     achievements = AchievementSerializer(many=True)
     achievements_score = serializers.SerializerMethodField()
     achievement_rank = serializers.IntegerField(read_only=True)
+    exchanges = ExchangeSerializer(many=True, read_only=True)
 
     def get_achievements_score(self, obj):
         return round((obj.achievements_score / MAX_POSSIBLE_SCORE) * 100, 2)
@@ -69,6 +71,7 @@ class PublicUserWithGroupsSerializer(PublicUserWithAbakusGroupsSerializer):
             "achievements",
             "achievements_score",
             "achievement_rank",
+            "exchanges",
         )
 
 
@@ -199,6 +202,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
     achievements_score = serializers.SerializerMethodField()
     command_suggestions = serializers.SerializerMethodField()
     christmas_slots = serializers.ListField(child=serializers.IntegerField())
+    exchanges = ExchangeSerializer(many=True, read_only=True)
 
     def get_user_ical_token(self, user):
         ical_token = ICalToken.objects.get_or_create(user=user)[0]
@@ -282,6 +286,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "achievements_score",
             "command_suggestions",
             "christmas_slots",
+            "exchanges",
         )
 
 

@@ -533,3 +533,21 @@
     last_name: lee swagger
     email: boblee@swagger.com
     password: "pbkdf2_sha256$120000$rhBO1zmtTZsr$smSDnW2pSOl7kac1ErGVJnRvB5fapOFBQnKqBKr/Q8g=" # Bedkom123
+
+- model: users.University
+  pk: 1
+  fields:
+    name: Institute of Science Tokyo
+    country: 1
+- model: users.Exchange
+  pk: 1
+  fields:
+    student: 3
+    university: 1
+    semester: vår
+    year: 2025
+- model: users.Country
+  pk: 1
+  fields:
+    name: Japan
+    emoji: ':jp:'

@@ -12,6 +12,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.timezone import datetime, timedelta
 
+from lego.apps.emojis.models import Emoji
 from mptt.fields import TreeForeignKey
 from mptt.models import MPTTModel
 from phonenumber_field.modelfields import PhoneNumberField
@@ -717,3 +718,34 @@ class PhotoConsent(BasisModel):
     @staticmethod
     def get_semester(time: datetime):
         return constants.AUTUMN if time.month > 7 else constants.SPRING
+
+class Country(BasisModel):
+    name = models.CharField(max_length=50)
+    emoji = models.ForeignKey(Emoji, on_delete=models.SET_NULL, null=True)
+
+    class Meta:
+        verbose_name_plural = "countries"
+        ordering = ["name"]
+
+class University(BasisModel):
+    name = models.CharField(max_length=50)
+    country = models.ForeignKey(Country, on_delete=models.CASCADE)
+
+    class Meta:
+        verbose_name_plural = "universities"
+        ordering = ["name"]
+
+class Exchange(BasisModel):
+    SEMESTER_CHOICES = [("vår", "V"), ("høst", "H")]
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="exchanges")
+    university = models.ForeignKey(University, on_delete=models.CASCADE)
+    semester = models.CharField(max_length=4, choices=SEMESTER_CHOICES)
+    year = models.PositiveIntegerField()
+    letter = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+            unique_together = [["student", "university", "semester", "year"]]
+            ordering = ["-year", "-semester"]
+
+    def __str__(self):
+        return f"{self.semester}{self.year-2000} {self.university.country.name.upper} ({self.university.name.upper()})"

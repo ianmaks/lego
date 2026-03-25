@@ -2,7 +2,7 @@ from django.db.models import F, Value
 from django.db.models.functions import Concat
 from django_filters.rest_framework import BaseInFilter, CharFilter, FilterSet
 
-from lego.apps.users.models import AbakusGroup, Membership, MembershipHistory, Penalty
+from lego.apps.users.models import AbakusGroup, Exchange, Membership, MembershipHistory, Penalty
 
 
 class CharInFilter(BaseInFilter, CharFilter):
@@ -54,3 +54,8 @@ class PenaltyFilterSet(FilterSet):
     class Meta:
         model = Penalty
         fields = ("user", "source_event")
+
+class ExchangeFilterSet(FilterSet):
+    class Meta:
+        model = Exchange
+        fields = ("student",)

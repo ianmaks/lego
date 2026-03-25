@@ -75,6 +75,7 @@ from lego.apps.surveys.views import (
 )
 from lego.apps.tags.views import TagViewSet
 from lego.apps.users.views.abakus_groups import AbakusGroupViewSet
+from lego.apps.users.views.exchanges import ExchangeViewSet
 from lego.apps.users.views.membership_history import MembershipHistoryViewSet
 from lego.apps.users.views.memberships import MembershipViewSet
 from lego.apps.users.views.oidc import OIDCViewSet
@@ -140,6 +141,7 @@ router.register(
     RegistrationViewSet,
     basename="registrations",
 )
+router.register(r"exchanges", ExchangeViewSet, basename="exchange")
 router.register(
     r"featureflags-admin", FeatureFlagsAdminViewSet, basename="featureflagadmin"
 )

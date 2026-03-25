@@ -1,4 +1,5 @@
 from django.db import transaction
+from lego.apps.users.serializers.exchanges import ExchangeSerializer
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -34,6 +35,8 @@ class UsersViewSet(AllowedPermissionsMixin, viewsets.ModelViewSet):
     ordering = "id"
 
     def get_queryset(self):
+        if self.action == "me":
+            return self.queryset.prefetch_related("exchanges")
         if self.action == "retrieve":
             return self.queryset.prefetch_related("abakus_groups")
         return self.queryset
@@ -131,9 +134,12 @@ class UsersViewSet(AllowedPermissionsMixin, viewsets.ModelViewSet):
         user = self.get_object()
         serializer = self.get_serializer(user, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
+        exchanges_data = request.data.get("exchanges", None)
         is_abakus_member = serializer.validated_data.pop("is_abakus_member", None)
         with transaction.atomic():
             super().perform_update(serializer)
+
+            
             if is_abakus_member is None or is_abakus_member == user.is_abakus_member:
                 return Response(data=serializer.data, status=status.HTTP_200_OK)
             if not user.is_verified_student():

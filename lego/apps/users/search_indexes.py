@@ -1,8 +1,9 @@
 from lego.apps.search import register
 from lego.apps.search.index import SearchIndex
 
-from .models import AbakusGroup, User
+from .models import AbakusGroup, User, University
 from .serializers.users import SearchGroupSerializer, SearchUserSerializer
+from .serializers.exchanges import UniversitySerializer
 
 
 class UserIndex(SearchIndex):
@@ -46,3 +47,30 @@ class GroupIndex(SearchIndex):
 
 
 register(GroupIndex)
+
+
+
+class UniversityIndex(SearchIndex):
+    queryset = University.objects.all()
+    serializer_class = UniversitySerializer
+    result_fields = (
+        "id",
+        "name",
+        "country",
+    )
+    autocomplete_result_fields = ("name",)
+
+    autocomplete_fields = ("name",)
+    search_fields = ("name", "country",)
+
+    def get_autocomplete(self, instance):
+        return instance.name
+
+    def search(self, query):
+        return super().search(query)
+
+    def autocomplete(self, query):
+        return super().autocomplete(query)
+
+
+register(UniversityIndex)
